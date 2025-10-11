@@ -9,7 +9,21 @@ async function generateWithHuggingFace(language: string, level: string, topic: s
   }
 
   try {
+    // Enhanced prompt with difficulty-specific instructions
+    let difficultyInstruction = '';
+    const levelLower = level.toLowerCase();
+    
+    if (levelLower === 'beginner') {
+      difficultyInstruction = `Use simple, everyday words. Focus on basic vocabulary that beginners would learn first. Use common, high-frequency words.`;
+    } else if (levelLower === 'intermediate') {
+      difficultyInstruction = `Use moderately complex vocabulary. Include some compound words, common phrases, and words that require some language experience.`;
+    } else {
+      difficultyInstruction = `Use advanced vocabulary, complex expressions, specialized terms, and sophisticated language. Include idiomatic expressions where appropriate.`;
+    }
+
     const prompt = `Create exactly 10 ${level.toLowerCase()} level ${language} flashcards about "${topic}".
+
+${difficultyInstruction}
 
 Format as a JSON array with this exact structure:
 [
@@ -159,11 +173,54 @@ export async function POST(req: Request) {
       
       // Adjust complexity based on difficulty level
       if (levelLower === 'beginner') {
-        return baseWords.slice(0, 8);
+        // Beginner: Simple, most common words (6-8 words)
+        return baseWords.slice(0, 6);
       } else if (levelLower === 'intermediate') {
-        return baseWords.slice(0, 10);
-      } else {
-        return baseWords.slice(0, 10);
+        // Intermediate: All base words + add some compound words (8-10 words)
+        const intermediateWords = [...baseWords];
+        
+        // Add compound/phrase words for intermediate
+        if (topicLower.includes('food')) {
+          intermediateWords.push('breakfast', 'lunch', 'dinner', 'grocery store');
+        } else if (topicLower.includes('travel')) {
+          intermediateWords.push('check-in', 'departure', 'arrival', 'boarding pass');
+        } else if (topicLower.includes('family')) {
+          intermediateWords.push('relatives', 'grandparents', 'cousins', 'relationship');
+        } else if (topicLower.includes('greet')) {
+          intermediateWords.push('introduction', 'nice to meet you', 'how are you doing', 'see you later');
+        } else if (topicLower.includes('work')) {
+          intermediateWords.push('interview', 'deadline', 'presentation', 'colleague');
+        } else {
+          intermediateWords.push('sometimes', 'usually', 'always', 'never');
+        }
+        
+        return intermediateWords.slice(0, 8);
+      } else { // Advanced
+        // Advanced: Complex vocabulary and expressions (8-10 words)
+        const advancedWords = [...baseWords];
+        
+        // Add advanced/complex words
+        if (topicLower.includes('food')) {
+          advancedWords.push('culinary', 'gourmet', 'ingredients', 'delicious', 'appetizer', 'main course');
+        } else if (topicLower.includes('travel')) {
+          advancedWords.push('itinerary', 'destination', 'accommodation', 'sightseeing', 'excursion', 'expedition');
+        } else if (topicLower.includes('family')) {
+          advancedWords.push('ancestry', 'heritage', 'lineage', 'kinship', 'descendants', 'generation');
+        } else if (topicLower.includes('greet')) {
+          advancedWords.push('salutation', 'courtesy', 'etiquette', 'formality', 'pleasantries', 'conversation');
+        } else if (topicLower.includes('work')) {
+          advancedWords.push('collaboration', 'productivity', 'efficiency', 'professional', 'expertise', 'achievement');
+        } else if (topicLower.includes('weather')) {
+          advancedWords.push('meteorology', 'precipitation', 'humidity', 'atmosphere', 'climate', 'forecast');
+        } else if (topicLower.includes('shopping')) {
+          advancedWords.push('transaction', 'merchandise', 'retail', 'wholesale', 'discount', 'bargain');
+        } else if (topicLower.includes('health')) {
+          advancedWords.push('diagnosis', 'treatment', 'symptoms', 'recovery', 'prescription', 'therapy');
+        } else {
+          advancedWords.push('sophisticated', 'comprehensive', 'elaborate', 'intricate', 'complex', 'advanced');
+        }
+        
+        return advancedWords.slice(0, 10);
       }
     };
 

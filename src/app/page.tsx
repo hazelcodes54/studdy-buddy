@@ -1029,17 +1029,61 @@ export default function Home() {
             </div>
 
             {showWelcome && (
-              <div className="fixed inset-0 bg-blue-50 bg-opacity-95 flex items-center justify-center z-50 animate-fade-in">
-                <div className="text-center p-8 rounded-lg max-w-2xl">
-                  <h2 className="text-3xl font-bold text-gray-800 mb-4 animate-welcome">
-                    Welcome, {name || email}!
-                  </h2>
-                  <div className="mt-6 text-xl text-gray-700 italic animate-slide-up">
-                    "{selectedQuote.quote}"
+              <div className="fixed inset-0 bg-gradient-to-br from-indigo-900/20 via-purple-900/20 to-pink-900/20 backdrop-blur-md flex items-center justify-center z-50 animate-fade-in">
+                <div className="relative bg-white/95 backdrop-blur-lg rounded-3xl shadow-2xl border border-white/30 p-12 max-w-3xl mx-4 transform scale-110 animate-scale-in">
+                  {/* Decorative background elements */}
+                  <div className="absolute -top-20 -left-20 w-40 h-40 bg-gradient-to-br from-indigo-400/30 to-purple-400/30 rounded-full blur-3xl animate-float"></div>
+                  <div className="absolute -bottom-16 -right-16 w-32 h-32 bg-gradient-to-br from-pink-400/30 to-purple-400/30 rounded-full blur-2xl animate-float" style={{ animationDelay: '1s' }}></div>
+                  
+                  {/* Welcome icon */}
+                  <div className="text-center mb-8">
+                    <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full mb-6 shadow-xl animate-bounce-slow">
+                      <span className="text-4xl">🎉</span>
+                    </div>
+                    <h2 className="text-4xl font-bold bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 bg-clip-text text-transparent mb-2 animate-welcome">
+                      Welcome Back!
+                    </h2>
+                    <p className="text-lg text-gray-600 font-medium">
+                      Hello, {name || email} ✨
+                    </p>
                   </div>
-                  <div className="mt-3 text-gray-600 animate-slide-up">
-                    — {selectedQuote.author}
+                  
+                  {/* Quote container */}
+                  <div className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-2xl p-8 border border-indigo-100 shadow-inner animate-slide-up">
+                    {/* Quote icon */}
+                    <div className="absolute -top-4 left-6 w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
+                      <span className="text-white text-lg">"</span>
+                    </div>
+                    
+                    {/* Quote text */}
+                    <div className="pt-4">
+                      <blockquote className="text-2xl text-gray-800 font-medium leading-relaxed text-center italic mb-6">
+                        "{selectedQuote.quote}"
+                      </blockquote>
+                      
+                      {/* Author */}
+                      <div className="text-right">
+                        <cite className="text-lg text-indigo-600 font-semibold not-italic">
+                          — {selectedQuote.author}
+                        </cite>
+                      </div>
+                    </div>
+                    
+                    {/* Decorative corner elements */}
+                    <div className="absolute top-4 right-4 w-3 h-3 bg-gradient-to-br from-indigo-200 to-purple-200 rounded-full opacity-60"></div>
+                    <div className="absolute bottom-4 left-4 w-2 h-2 bg-gradient-to-br from-purple-200 to-pink-200 rounded-full opacity-60"></div>
                   </div>
+                  
+                  {/* Progress indicator */}
+                  <div className="mt-8 text-center">
+                    <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/70 rounded-full text-sm text-gray-600 shadow-sm border border-gray-200">
+                      <div className="w-2 h-2 bg-gradient-to-r from-indigo-400 to-purple-400 rounded-full animate-pulse"></div>
+                      <span>Starting your learning journey...</span>
+                    </div>
+                  </div>
+                  
+                  {/* Subtle shine effect */}
+                  <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-0 animate-shine-delayed pointer-events-none"></div>
                 </div>
               </div>
             )}
