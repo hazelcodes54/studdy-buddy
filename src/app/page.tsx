@@ -53,6 +53,13 @@ export default function Home() {
   const [flippingGridCard, setFlippingGridCard] = useState<number | null>(null);
   const [lastRequestTime, setLastRequestTime] = useState(0);
   
+  // Challenge system for advanced users
+  const [showChallengeModal, setShowChallengeModal] = useState(false);
+  const [challengeEligible, setChallengeEligible] = useState(false);
+  const [challengeCards, setChallengeCards] = useState<Array<{ front: string; back: string; challenge_type: string }>>([]);
+  const [challengeScore, setChallengeScore] = useState({ correct: 0, total: 0 });
+  const [challengeAnswers, setChallengeAnswers] = useState<string[]>([]);
+  
   // Profile state
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [activeProfileTab, setActiveProfileTab] = useState<'profile' | 'achievements'>('profile');
@@ -156,6 +163,85 @@ export default function Home() {
       window.speechSynthesis.cancel();
       setIsSpeaking(null);
     }
+  };
+
+  // Generate challenge cards for advanced users
+  const generateChallengeCards = async () => {
+    const challengeTypes = [
+      'idioms', 'complex_phrases', 'professional_terms', 'cultural_expressions', 'advanced_grammar'
+    ];
+    
+    const challenges = [
+      // Idioms and expressions
+      { front: "Break the ice", back: getIdiomTranslation("break the ice", language), challenge_type: "idiom" },
+      { front: "It's raining cats and dogs", back: getIdiomTranslation("heavy rain", language), challenge_type: "idiom" },
+      { front: "Hit the nail on the head", back: getIdiomTranslation("exactly right", language), challenge_type: "idiom" },
+      
+      // Complex phrases
+      { front: "Nevertheless", back: getComplexTranslation("nevertheless", language), challenge_type: "complex" },
+      { front: "Furthermore", back: getComplexTranslation("furthermore", language), challenge_type: "complex" },
+      { front: "Consequently", back: getComplexTranslation("consequently", language), challenge_type: "complex" },
+      
+      // Professional terms
+      { front: "Collaboration", back: getProfessionalTranslation("collaboration", language), challenge_type: "professional" },
+      { front: "Innovation", back: getProfessionalTranslation("innovation", language), challenge_type: "professional" },
+      { front: "Efficiency", back: getProfessionalTranslation("efficiency", language), challenge_type: "professional" }
+    ];
+    
+    // Select 5 random challenges
+    const selectedChallenges = challenges.sort(() => Math.random() - 0.5).slice(0, 5);
+    setChallengeCards(selectedChallenges);
+    setChallengeScore({ correct: 0, total: 0 });
+  };
+
+  // Translation helpers for challenges
+  const getIdiomTranslation = (idiom: string, lang: string) => {
+    const idioms: { [key: string]: { [key: string]: string } } = {
+      french: {
+        "break the ice": "briser la glace",
+        "heavy rain": "il pleut des cordes",
+        "exactly right": "mettre dans le mille"
+      },
+      spanish: {
+        "break the ice": "romper el hielo",
+        "heavy rain": "llueve a cántaros",
+        "exactly right": "dar en el clavo"
+      },
+      german: {
+        "break the ice": "das Eis brechen",
+        "heavy rain": "es regnet Bindfäden",
+        "exactly right": "den Nagel auf den Kopf treffen"
+      },
+      italian: {
+        "break the ice": "rompere il ghiaccio",
+        "heavy rain": "piove a catinelle",
+        "exactly right": "centrare il bersaglio"
+      }
+    };
+    
+    return idioms[lang.toLowerCase()]?.[idiom] || `${idiom} (${lang} idiom)`;
+  };
+
+  const getComplexTranslation = (word: string, lang: string) => {
+    const complex: { [key: string]: { [key: string]: string } } = {
+      french: { "nevertheless": "néanmoins", "furthermore": "de plus", "consequently": "par conséquent" },
+      spanish: { "nevertheless": "sin embargo", "furthermore": "además", "consequently": "por consiguiente" },
+      german: { "nevertheless": "trotzdem", "furthermore": "außerdem", "consequently": "folglich" },
+      italian: { "nevertheless": "tuttavia", "furthermore": "inoltre", "consequently": "di conseguenza" }
+    };
+    
+    return complex[lang.toLowerCase()]?.[word] || `${word} (${lang})`;
+  };
+
+  const getProfessionalTranslation = (word: string, lang: string) => {
+    const professional: { [key: string]: { [key: string]: string } } = {
+      french: { "collaboration": "collaboration", "innovation": "innovation", "efficiency": "efficacité" },
+      spanish: { "collaboration": "colaboración", "innovation": "innovación", "efficiency": "eficiencia" },
+      german: { "collaboration": "zusammenarbeit", "innovation": "innovation", "efficiency": "effizienz" },
+      italian: { "collaboration": "collaborazione", "innovation": "innovazione", "efficiency": "efficienza" }
+    };
+    
+    return professional[lang.toLowerCase()]?.[word] || `${word} (${lang})`;
   };
 
   // Define all achievements
@@ -345,6 +431,16 @@ export default function Home() {
         // This would need more complex tracking
         return false; // Placeholder for now
       }
+    },
+    {
+      id: 'challenge_master',
+      name: 'Challenge Master',
+      description: 'Score 80% or higher on an advanced challenge',
+      icon: '🏆',
+      category: 'Challenge',
+      rarity: 'gold' as const,
+      maxProgress: 1,
+      condition: (stats: any) => false // Manually triggered
     }
   ];
 
@@ -914,6 +1010,14 @@ export default function Home() {
     
     const accuracy = studyProgress.total > 0 ? (studyProgress.correct / studyProgress.total) * 100 : 0;
     
+    // Check for challenge eligibility (Advanced level + high accuracy)
+    if (difficulty.toLowerCase() === 'advanced' && accuracy >= 90 && studyProgress.total >= 8) {
+      setChallengeEligible(true);
+      setTimeout(() => {
+        setShowChallengeModal(true);
+      }, 1500); // Show challenge after a brief delay
+    }
+    
     const sessionData = {
       cardsCompleted: masteredCards.size,
       language: language,
@@ -998,6 +1102,18 @@ export default function Home() {
           <main className="max-w-4xl mx-auto relative pt-12">
             {isLoggedIn && !showWelcome && (
               <div className="absolute top-0 right-0 z-50 flex gap-3">
+                {difficulty.toLowerCase() === 'advanced' && (
+                  <button
+                    onClick={async () => {
+                      await generateChallengeCards();
+                      setShowChallengeModal(true);
+                    }}
+                    className="px-4 py-2 text-purple-600 hover:text-purple-800 flex items-center gap-2 rounded-lg hover:bg-white/50 backdrop-blur-sm transition-all duration-300 border border-purple-100 shadow-sm hover:shadow-md"
+                  >
+                    <span className="text-lg">🏆</span>
+                    Challenge
+                  </button>
+                )}
                 <button
                   onClick={() => setShowProfileModal(true)}
                   className="px-4 py-2 text-indigo-600 hover:text-indigo-800 flex items-center gap-2 rounded-lg hover:bg-white/50 backdrop-blur-sm transition-all duration-300 border border-indigo-100 shadow-sm hover:shadow-md"
@@ -2149,7 +2265,269 @@ export default function Home() {
               </div>
             )}
             
-            {/* Achievement Notifications */}
+            {/* Challenge Modal */}
+            {showChallengeModal && (
+              <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+                <div className="bg-white/20 backdrop-blur-lg rounded-3xl border border-white/30 p-8 max-w-4xl w-full max-h-[90vh] overflow-auto shadow-2xl">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
+                        <span className="text-2xl">🏆</span>
+                      </div>
+                      <div>
+                        <h2 className="text-2xl font-bold text-white">Advanced Challenge</h2>
+                        <p className="text-white/80">Test your mastery with complex phrases and idioms</p>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setShowChallengeModal(false)}
+                      className="text-white/60 hover:text-white transition-colors"
+                    >
+                      <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                      </svg>
+                    </button>
+                  </div>
+
+                  {challengeCards.length > 0 && (
+                    <div className="space-y-6">
+                      <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20">
+                        <div className="flex items-center justify-between mb-4">
+                          <span className="text-white/80">Challenge Progress</span>
+                          <span className="text-white font-semibold">
+                            {challengeScore.correct} / {challengeCards.length}
+                          </span>
+                        </div>
+                        <div className="w-full bg-white/20 rounded-full h-3">
+                          <div 
+                            className="bg-gradient-to-r from-green-400 to-emerald-500 h-3 rounded-full transition-all duration-500"
+                            style={{ width: `${(challengeScore.correct / challengeCards.length) * 100}%` }}
+                          ></div>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4">
+                        {challengeCards.map((card, index) => (
+                          <div 
+                            key={index}
+                            className="bg-white/10 backdrop-blur-sm rounded-2xl p-6 border border-white/20"
+                          >
+                            <div className="space-y-4">
+                              <div className="flex items-center justify-between">
+                                <h3 className="text-lg font-semibold text-white">
+                                  Challenge {index + 1}
+                                </h3>
+                                <div className="flex items-center space-x-2">
+                                  <button
+                                    onClick={() => speakText(card.front, language, `challenge-${index}`)}
+                                    className="p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                                  >
+                                    <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.536 8.464a5 5 0 010 7.072M18 12a8 8 0 01-8 8m0-16a8 8 0 018 8" />
+                                    </svg>
+                                  </button>
+                                  <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+                                    card.challenge_type === 'idiom' ? 'bg-purple-500/20 text-purple-200' :
+                                    card.challenge_type === 'technical' ? 'bg-blue-500/20 text-blue-200' :
+                                    'bg-red-500/20 text-red-200'
+                                  }`}>
+                                    {card.challenge_type === 'idiom' ? 'Idiom' :
+                                     card.challenge_type === 'technical' ? 'Technical' : 'Complex'}
+                                  </span>
+                                </div>
+                              </div>
+
+                              <div className="text-center">
+                                <p className="text-2xl font-bold text-white mb-2">{card.front}</p>
+                                <p className="text-white/60 text-sm mb-4">Select the best translation</p>
+                              </div>
+
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                {/* For challenge cards, we'll create multiple choice options from the back */}
+                                {(() => {
+                                  // Create 4 options with the correct answer and 3 realistic distractors
+                                  const correctAnswer = card.back;
+                                  const options = [correctAnswer];
+                                  
+                                  // Generate realistic distractor options based on challenge type
+                                  let distractors: string[] = [];
+                                  
+                                  if (card.challenge_type === 'idiom') {
+                                    // Idiom distractors - literal translations or similar idioms
+                                    if (card.front.includes('break the ice')) {
+                                      if (language.toLowerCase() === 'spanish') {
+                                        distractors = ['quebrar hielo', 'romper nieve', 'destrozar cristal'];
+                                      } else if (language.toLowerCase() === 'french') {
+                                        distractors = ['casser glace', 'briser neige', 'détruire cristal'];
+                                      } else if (language.toLowerCase() === 'german') {
+                                        distractors = ['Eis zerbrechen', 'Schnee brechen', 'Glas zerstören'];
+                                      } else {
+                                        distractors = ['literal translation', 'break ice literally', 'destroy ice'];
+                                      }
+                                    } else if (card.front.includes('raining cats and dogs')) {
+                                      if (language.toLowerCase() === 'spanish') {
+                                        distractors = ['llueven gatos y perros', 'lluvia de animales', 'tormenta animal'];
+                                      } else if (language.toLowerCase() === 'french') {
+                                        distractors = ['il pleut des chats et des chiens', 'pluie d\'animaux', 'tempête animale'];
+                                      } else if (language.toLowerCase() === 'german') {
+                                        distractors = ['es regnet Katzen und Hunde', 'Tierregen', 'Tiersturm'];
+                                      } else {
+                                        distractors = ['literal rain animals', 'animal storm', 'pet precipitation'];
+                                      }
+                                    } else if (card.front.includes('hit the nail')) {
+                                      if (language.toLowerCase() === 'spanish') {
+                                        distractors = ['golpear el clavo', 'martillar correctamente', 'clavar perfecto'];
+                                      } else if (language.toLowerCase() === 'french') {
+                                        distractors = ['frapper le clou', 'marteler correctement', 'clouer parfait'];
+                                      } else if (language.toLowerCase() === 'german') {
+                                        distractors = ['den Nagel schlagen', 'richtig hämmern', 'perfekt nageln'];
+                                      } else {
+                                        distractors = ['hit nail literally', 'hammer correctly', 'nail perfectly'];
+                                      }
+                                    } else {
+                                      distractors = ['literal translation', 'direct meaning', 'word-for-word'];
+                                    }
+                                  } else if (card.challenge_type === 'professional') {
+                                    // Professional term distractors
+                                    if (language.toLowerCase() === 'spanish') {
+                                      distractors = ['trabajo en equipo', 'cooperación', 'participación'];
+                                    } else if (language.toLowerCase() === 'french') {
+                                      distractors = ['travail d\'équipe', 'coopération', 'participation'];
+                                    } else if (language.toLowerCase() === 'german') {
+                                      distractors = ['Teamwork', 'Kooperation', 'Teilnahme'];
+                                    } else {
+                                      distractors = ['teamwork', 'cooperation', 'participation'];
+                                    }
+                                  } else {
+                                    // Complex word distractors - similar but incorrect meanings
+                                    if (language.toLowerCase() === 'spanish') {
+                                      distractors = ['sin embargo', 'por tanto', 'además'];
+                                    } else if (language.toLowerCase() === 'french') {
+                                      distractors = ['cependant', 'donc', 'aussi'];
+                                    } else if (language.toLowerCase() === 'german') {
+                                      distractors = ['jedoch', 'daher', 'außerdem'];
+                                    } else {
+                                      distractors = ['however', 'therefore', 'also'];
+                                    }
+                                  }
+                                  
+                                  // Add distractors to options
+                                  distractors.forEach(distractor => {
+                                    if (options.length < 4 && distractor !== correctAnswer) {
+                                      options.push(distractor);
+                                    }
+                                  });
+                                  
+                                  // If we don't have enough options, add some generic ones
+                                  while (options.length < 4) {
+                                    const genericOptions = ['opción incorrecta', 'respuesta falsa', 'traducción errónea'];
+                                    const generic = genericOptions[options.length - 1];
+                                    if (!options.includes(generic)) {
+                                      options.push(generic);
+                                    } else {
+                                      break;
+                                    }
+                                  }
+                                  
+                                  // Shuffle options
+                                  for (let i = options.length - 1; i > 0; i--) {
+                                    const j = Math.floor(Math.random() * (i + 1));
+                                    [options[i], options[j]] = [options[j], options[i]];
+                                  }
+                                  
+                                  return options.map((option, optionIndex) => (
+                                    <button
+                                      key={optionIndex}
+                                      onClick={() => {
+                                        const newAnswers = [...challengeAnswers];
+                                        newAnswers[index] = option;
+                                        setChallengeAnswers(newAnswers);
+                                        
+                                        // Check if correct
+                                        if (option === correctAnswer) {
+                                          setChallengeScore(prev => ({
+                                            ...prev,
+                                            correct: prev.correct + (challengeAnswers[index] !== correctAnswer ? 1 : 0)
+                                          }));
+                                        } else {
+                                          setChallengeScore(prev => ({
+                                            ...prev,
+                                            correct: prev.correct - (challengeAnswers[index] === correctAnswer ? 1 : 0)
+                                          }));
+                                        }
+                                      }}
+                                      className={`p-4 rounded-xl border transition-all duration-200 text-left ${
+                                        challengeAnswers[index] === option
+                                          ? option === correctAnswer
+                                            ? 'bg-green-500/20 border-green-400 text-green-200'
+                                            : 'bg-red-500/20 border-red-400 text-red-200'
+                                          : 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                                      }`}
+                                    >
+                                      {option}
+                                    </button>
+                                  ));
+                                })()}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex justify-center space-x-4 pt-4">
+                        <button
+                          onClick={() => {
+                            setChallengeCards([]);
+                            setChallengeAnswers([]);
+                            setChallengeScore({ correct: 0, total: 0 });
+                            setShowChallengeModal(false);
+                          }}
+                          className="px-6 py-3 bg-white/10 hover:bg-white/20 rounded-xl border border-white/20 text-white transition-colors"
+                        >
+                          Close Challenge
+                        </button>
+                        <button
+                          onClick={async () => {
+                            const correctAnswers = challengeScore.correct;
+                            const totalQuestions = challengeCards.length;
+                            const percentage = (correctAnswers / totalQuestions) * 100;
+                            
+                            // Award achievement for high performance
+                            if (percentage >= 80) {
+                              const newAchievement = 'challenge_master';
+                              const unlockedAchievementIds = achievements.filter(a => a.unlocked).map(a => a.id);
+                              if (!unlockedAchievementIds.includes(newAchievement)) {
+                                const updatedAchievements = achievements.map(a => 
+                                  a.id === newAchievement ? { ...a, unlocked: true } : a
+                                );
+                                setAchievements(updatedAchievements);
+                                setNewlyUnlockedAchievements([newAchievement]);
+                                
+                                setTimeout(() => setNewlyUnlockedAchievements([]), 3000);
+                              }
+                            }
+                            
+                            // Generate new challenge
+                            await generateChallengeCards();
+                          }}
+                          className="px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 rounded-xl text-white transition-colors"
+                        >
+                          New Challenge
+                        </button>
+                      </div>
+
+                      {challengeScore.correct === challengeCards.length && challengeCards.length > 0 && (
+                        <div className="bg-gradient-to-r from-green-400/20 to-emerald-500/20 backdrop-blur-sm rounded-2xl p-6 border border-green-400/30 text-center">
+                          <div className="text-4xl mb-2">🎉</div>
+                          <h3 className="text-xl font-bold text-green-200 mb-2">Perfect Score!</h3>
+                          <p className="text-green-100/80">You've mastered this challenge! Ready for another?</p>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}            {/* Achievement Notifications */}
             {newlyUnlockedAchievements.length > 0 && (
               <div className="fixed top-4 right-4 z-50 space-y-2">
                 {newlyUnlockedAchievements.map(achievementId => {
