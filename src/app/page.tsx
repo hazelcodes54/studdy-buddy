@@ -82,7 +82,7 @@ export default function Home() {
     unlockedAt?: Date;
     progress: number;
     maxProgress: number;
-    condition: (stats: any) => boolean;
+    condition: (stats: typeof userStats) => boolean;
   }>>([]);
   
   const [userStats, setUserStats] = useState({
@@ -106,7 +106,7 @@ export default function Home() {
   const [isSpeaking, setIsSpeaking] = useState<string | null>(null);
 
   // Text-to-speech function
-  const speakText = (text: string, language: string, cardId: string) => {
+  const speakText = (text: string, language: string, cardId: string): void => {
     // Stop any currently playing speech
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
@@ -158,7 +158,7 @@ export default function Home() {
   };
 
   // Stop speech function
-  const stopSpeech = () => {
+  const stopSpeech = (): void => {
     if (window.speechSynthesis.speaking) {
       window.speechSynthesis.cancel();
       setIsSpeaking(null);
@@ -166,7 +166,7 @@ export default function Home() {
   };
 
   // Generate challenge cards for advanced users
-  const generateChallengeCards = async () => {
+  const generateChallengeCards = async (): Promise<void> => {
     // Generate topic-specific challenges based on user's selection
     const challenges = getTopicSpecificChallenges(language, topic, difficulty);
     
@@ -177,7 +177,7 @@ export default function Home() {
   };
 
   // Get topic-specific challenges
-  const getTopicSpecificChallenges = (lang: string, selectedTopic: string, difficultyLevel: string) => {
+  const getTopicSpecificChallenges = (lang: string, selectedTopic: string, difficultyLevel: string): Array<{ front: string; back: string; challenge_type: string }> => {
     const topicLower = selectedTopic.toLowerCase();
     const langLower = lang.toLowerCase();
     
@@ -190,7 +190,7 @@ export default function Home() {
             { front: "Pleased to meet you", back: "Enchanté(e) de vous rencontrer", challenge_type: "formal_greeting" },
             { front: "It's been a pleasure", back: "Ça a été un plaisir", challenge_type: "formal_greeting" },
             { front: "Allow me to introduce myself", back: "Permettez-moi de me présenter", challenge_type: "formal_greeting" },
-            { front: "I hope we meet again soon", back: "J'espère qu'on se reverra bientôt", challenge_type: "formal_greeting" },
+            { front: "I hope we meet again soon", back: "J\\'espère qu\\'on se reverra bientôt", challenge_type: "formal_greeting" },
             { front: "Give my regards to...", back: "Transmettez mes salutations à...", challenge_type: "formal_greeting" },
             { front: "Until we meet again", back: "À bientôt", challenge_type: "formal_greeting" },
             { front: "It's always a pleasure to see you", back: "C'est toujours un plaisir de vous voir", challenge_type: "formal_greeting" }
@@ -210,7 +210,7 @@ export default function Home() {
       else if (topicLower.includes('food') || topicLower.includes('cooking') || topicLower.includes('restaurant')) {
         if (difficultyLevel.toLowerCase() === 'advanced') {
           return [
-            { front: "I'd like to make a reservation", back: "J'aimerais faire une réservation", challenge_type: "restaurant_formal" },
+            { front: "I\\'d like to make a reservation", back: "J\\'aimerais faire une réservation", challenge_type: "restaurant_formal" },
             { front: "Could I have the wine list?", back: "Pourriez-vous me donner la carte des vins ?", challenge_type: "restaurant_formal" },
             { front: "What do you recommend?", back: "Que me conseillez-vous ?", challenge_type: "restaurant_formal" },
             { front: "I'm allergic to shellfish", back: "Je suis allergique aux fruits de mer", challenge_type: "dietary_restriction" },
@@ -223,7 +223,7 @@ export default function Home() {
           ];
         } else {
           return [
-            { front: "I'm hungry", back: "J'ai faim", challenge_type: "basic_need" },
+            { front: "I\\'m hungry", back: "J\\'ai faim", challenge_type: "basic_need" },
             { front: "The food is delicious", back: "La nourriture est délicieuse", challenge_type: "compliment" },
             { front: "Could I have the menu?", back: "Pourrais-je avoir le menu ?", challenge_type: "restaurant_basic" },
             { front: "I'll have the chicken", back: "Je prendrai le poulet", challenge_type: "ordering" },
@@ -394,7 +394,7 @@ export default function Home() {
   };
 
   // Translation helpers for challenges
-  const getIdiomTranslation = (idiom: string, lang: string) => {
+  const getIdiomTranslation = (idiom: string, lang: string): string => {
     const idioms: { [key: string]: { [key: string]: string } } = {
       french: {
         "break the ice": "briser la glace",
@@ -421,7 +421,7 @@ export default function Home() {
     return idioms[lang.toLowerCase()]?.[idiom] || `${idiom} (${lang} idiom)`;
   };
 
-  const getComplexTranslation = (word: string, lang: string) => {
+  const getComplexTranslation = (word: string, lang: string): string => {
     const complex: { [key: string]: { [key: string]: string } } = {
       french: { "nevertheless": "néanmoins", "furthermore": "de plus", "consequently": "par conséquent" },
       spanish: { "nevertheless": "sin embargo", "furthermore": "además", "consequently": "por consiguiente" },
@@ -432,7 +432,7 @@ export default function Home() {
     return complex[lang.toLowerCase()]?.[word] || `${word} (${lang})`;
   };
 
-  const getProfessionalTranslation = (word: string, lang: string) => {
+  const getProfessionalTranslation = (word: string, lang: string): string => {
     const professional: { [key: string]: { [key: string]: string } } = {
       french: { "collaboration": "collaboration", "innovation": "innovation", "efficiency": "efficacité" },
       spanish: { "collaboration": "colaboración", "innovation": "innovación", "efficiency": "eficiencia" },
@@ -454,7 +454,7 @@ export default function Home() {
       category: 'Getting Started',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: any) => stats.totalStudySessions >= 1
+      condition: (stats: typeof userStats) => stats.totalStudySessions >= 1
     },
     {
       id: 'streak_3',
@@ -464,7 +464,7 @@ export default function Home() {
       category: 'Streaks',
       rarity: 'bronze' as const,
       maxProgress: 3,
-      condition: (stats: any) => stats.currentStreak >= 3
+      condition: (stats: typeof userStats) => stats.currentStreak >= 3
     },
     {
       id: 'streak_7',
@@ -474,7 +474,7 @@ export default function Home() {
       category: 'Streaks',
       rarity: 'silver' as const,
       maxProgress: 7,
-      condition: (stats: any) => stats.currentStreak >= 7
+      condition: (stats: typeof userStats) => stats.currentStreak >= 7
     },
     {
       id: 'streak_30',
@@ -484,7 +484,7 @@ export default function Home() {
       category: 'Streaks',
       rarity: 'gold' as const,
       maxProgress: 30,
-      condition: (stats: any) => stats.currentStreak >= 30
+      condition: (stats: typeof userStats) => stats.currentStreak >= 30
     },
     // Card Completion Achievements
     {
@@ -495,7 +495,7 @@ export default function Home() {
       category: 'Progress',
       rarity: 'bronze' as const,
       maxProgress: 10,
-      condition: (stats: any) => stats.cardsCompleted >= 10
+      condition: (stats: typeof userStats) => stats.cardsCompleted >= 10
     },
     {
       id: 'cards_100',
@@ -505,7 +505,7 @@ export default function Home() {
       category: 'Progress',
       rarity: 'silver' as const,
       maxProgress: 100,
-      condition: (stats: any) => stats.cardsCompleted >= 100
+      condition: (stats: typeof userStats) => stats.cardsCompleted >= 100
     },
     {
       id: 'cards_500',
@@ -515,7 +515,7 @@ export default function Home() {
       category: 'Progress',
       rarity: 'gold' as const,
       maxProgress: 500,
-      condition: (stats: any) => stats.cardsCompleted >= 500
+      condition: (stats: typeof userStats) => stats.cardsCompleted >= 500
     },
     {
       id: 'cards_1000',
@@ -525,7 +525,7 @@ export default function Home() {
       category: 'Progress',
       rarity: 'platinum' as const,
       maxProgress: 1000,
-      condition: (stats: any) => stats.cardsCompleted >= 1000
+      condition: (stats: typeof userStats) => stats.cardsCompleted >= 1000
     },
     // Language Mastery
     {
@@ -536,7 +536,7 @@ export default function Home() {
       category: 'Languages',
       rarity: 'silver' as const,
       maxProgress: 3,
-      condition: (stats: any) => stats.languagesStudied.size >= 3
+      condition: (stats: typeof userStats) => stats.languagesStudied.size >= 3
     },
     {
       id: 'polyglot_5',
@@ -546,7 +546,7 @@ export default function Home() {
       category: 'Languages',
       rarity: 'gold' as const,
       maxProgress: 5,
-      condition: (stats: any) => stats.languagesStudied.size >= 5
+      condition: (stats: typeof userStats) => stats.languagesStudied.size >= 5
     },
     // Perfect Sessions
     {
@@ -557,7 +557,7 @@ export default function Home() {
       category: 'Excellence',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: any) => stats.perfectSessions >= 1
+      condition: (stats: typeof userStats) => stats.perfectSessions >= 1
     },
     {
       id: 'perfect_10',
@@ -567,7 +567,7 @@ export default function Home() {
       category: 'Excellence',
       rarity: 'gold' as const,
       maxProgress: 10,
-      condition: (stats: any) => stats.perfectSessions >= 10
+      condition: (stats: typeof userStats) => stats.perfectSessions >= 10
     },
     // Topic Exploration
     {
@@ -578,7 +578,7 @@ export default function Home() {
       category: 'Exploration',
       rarity: 'silver' as const,
       maxProgress: 5,
-      condition: (stats: any) => stats.topicsStudied.size >= 5
+      condition: (stats: typeof userStats) => stats.topicsStudied.size >= 5
     },
     // Difficulty Progression
     {
@@ -589,7 +589,7 @@ export default function Home() {
       category: 'Challenge',
       rarity: 'gold' as const,
       maxProgress: 3,
-      condition: (stats: any) => stats.difficultiesCompleted.size >= 3
+      condition: (stats: typeof userStats) => stats.difficultiesCompleted.size >= 3
     },
     // Special Achievements
     {
@@ -600,7 +600,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: any) => {
+      condition: (stats: typeof userStats) => {
         const now = new Date();
         return now.getHours() < 8;
       }
@@ -613,7 +613,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: any) => {
+      condition: (stats: typeof userStats) => {
         const now = new Date();
         return now.getHours() >= 22;
       }
@@ -626,7 +626,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'silver' as const,
       maxProgress: 2,
-      condition: (stats: any) => {
+      condition: (stats: typeof userStats) => {
         // This would need more complex tracking
         return false; // Placeholder for now
       }
@@ -639,7 +639,7 @@ export default function Home() {
       category: 'Challenge',
       rarity: 'gold' as const,
       maxProgress: 1,
-      condition: (stats: any) => false // Manually triggered
+      condition: (stats: typeof userStats) => false // Manually triggered
     }
   ];
 
@@ -737,9 +737,6 @@ export default function Home() {
               total: prev.total + 1 
             }));
             setMasteredCards(prev => new Set([...prev, shuffledCards[currentCardIndex].originalIndex]));
-            
-            // Track achievement progress
-            trackCardCompletion();
             
             if (currentCardIndex < shuffledCards.length - 1) {
               setCurrentCardIndex(currentCardIndex + 1);
@@ -1022,7 +1019,7 @@ export default function Home() {
     saveAchievements(initialAchievements);
   };
 
-  const saveAchievementsAndStats = (newStats: any, newAchievements?: any) => {
+  const saveAchievementsAndStats = (newStats: typeof userStats, newAchievements?: typeof achievements) => {
     try {
       // Save stats (convert Sets to arrays for JSON)
       const statsToSave = {
@@ -1054,7 +1051,7 @@ export default function Home() {
     }
   };
 
-  const saveAchievements = (newAchievements: any) => {
+  const saveAchievements = (newAchievements: typeof achievements) => {
     try {
       // Save only serializable data (exclude condition functions)
       const serializableAchievements = newAchievements.map((achievement: any) => ({
@@ -1103,7 +1100,7 @@ export default function Home() {
     };
   };
 
-  const checkAndUnlockAchievements = (newStats: any) => {
+  const checkAndUnlockAchievements = (newStats: typeof userStats) => {
     const newlyUnlocked: string[] = [];
     
     const updatedAchievements = achievements.map(achievement => {
