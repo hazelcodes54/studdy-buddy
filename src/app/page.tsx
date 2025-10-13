@@ -167,31 +167,230 @@ export default function Home() {
 
   // Generate challenge cards for advanced users
   const generateChallengeCards = async () => {
-    const challengeTypes = [
-      'idioms', 'complex_phrases', 'professional_terms', 'cultural_expressions', 'advanced_grammar'
-    ];
+    // Generate topic-specific challenges based on user's selection
+    const challenges = getTopicSpecificChallenges(language, topic, difficulty);
     
-    const challenges = [
-      // Idioms and expressions
-      { front: "Break the ice", back: getIdiomTranslation("break the ice", language), challenge_type: "idiom" },
-      { front: "It's raining cats and dogs", back: getIdiomTranslation("heavy rain", language), challenge_type: "idiom" },
-      { front: "Hit the nail on the head", back: getIdiomTranslation("exactly right", language), challenge_type: "idiom" },
-      
-      // Complex phrases
-      { front: "Nevertheless", back: getComplexTranslation("nevertheless", language), challenge_type: "complex" },
-      { front: "Furthermore", back: getComplexTranslation("furthermore", language), challenge_type: "complex" },
-      { front: "Consequently", back: getComplexTranslation("consequently", language), challenge_type: "complex" },
-      
-      // Professional terms
-      { front: "Collaboration", back: getProfessionalTranslation("collaboration", language), challenge_type: "professional" },
-      { front: "Innovation", back: getProfessionalTranslation("innovation", language), challenge_type: "professional" },
-      { front: "Efficiency", back: getProfessionalTranslation("efficiency", language), challenge_type: "professional" }
-    ];
-    
-    // Select 5 random challenges
+    // Select 5 random challenges from the topic-specific pool
     const selectedChallenges = challenges.sort(() => Math.random() - 0.5).slice(0, 5);
     setChallengeCards(selectedChallenges);
     setChallengeScore({ correct: 0, total: 0 });
+  };
+
+  // Get topic-specific challenges
+  const getTopicSpecificChallenges = (lang: string, selectedTopic: string, difficultyLevel: string) => {
+    const topicLower = selectedTopic.toLowerCase();
+    const langLower = lang.toLowerCase();
+    
+    // French-specific challenges based on topic and difficulty
+    if (langLower === 'french') {
+      if (topicLower.includes('greet') || topicLower.includes('basic')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "How do you do?", back: "Comment allez-vous ?", challenge_type: "formal_greeting" },
+            { front: "Pleased to meet you", back: "Enchanté(e) de vous rencontrer", challenge_type: "formal_greeting" },
+            { front: "It's been a pleasure", back: "Ça a été un plaisir", challenge_type: "formal_greeting" },
+            { front: "Allow me to introduce myself", back: "Permettez-moi de me présenter", challenge_type: "formal_greeting" },
+            { front: "I hope we meet again soon", back: "J'espère qu'on se reverra bientôt", challenge_type: "formal_greeting" },
+            { front: "Give my regards to...", back: "Transmettez mes salutations à...", challenge_type: "formal_greeting" },
+            { front: "Until we meet again", back: "À bientôt", challenge_type: "formal_greeting" },
+            { front: "It's always a pleasure to see you", back: "C'est toujours un plaisir de vous voir", challenge_type: "formal_greeting" }
+          ];
+        } else {
+          return [
+            { front: "Nice to meet you", back: "Ravi de vous rencontrer", challenge_type: "greeting" },
+            { front: "See you soon", back: "À bientôt", challenge_type: "greeting" },
+            { front: "Have a good day", back: "Bonne journée", challenge_type: "greeting" },
+            { front: "Take care", back: "Prenez soin de vous", challenge_type: "greeting" },
+            { front: "Good luck", back: "Bonne chance", challenge_type: "greeting" },
+            { front: "Welcome", back: "Bienvenue", challenge_type: "greeting" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('food') || topicLower.includes('cooking') || topicLower.includes('restaurant')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "I'd like to make a reservation", back: "J'aimerais faire une réservation", challenge_type: "restaurant_formal" },
+            { front: "Could I have the wine list?", back: "Pourriez-vous me donner la carte des vins ?", challenge_type: "restaurant_formal" },
+            { front: "What do you recommend?", back: "Que me conseillez-vous ?", challenge_type: "restaurant_formal" },
+            { front: "I'm allergic to shellfish", back: "Je suis allergique aux fruits de mer", challenge_type: "dietary_restriction" },
+            { front: "Could we have separate checks?", back: "Pourrions-nous avoir des additions séparées ?", challenge_type: "restaurant_formal" },
+            { front: "The meal was exquisite", back: "Le repas était exquis", challenge_type: "compliment" },
+            { front: "I'm a vegetarian", back: "Je suis végétarien(ne)", challenge_type: "dietary_restriction" },
+            { front: "Is this dish spicy?", back: "Ce plat est-il épicé ?", challenge_type: "food_inquiry" },
+            { front: "Could I have the sauce on the side?", back: "Pourriez-vous servir la sauce à part ?", challenge_type: "special_request" },
+            { front: "This wine pairs well with the dish", back: "Ce vin se marie bien avec le plat", challenge_type: "sophisticated_dining" }
+          ];
+        } else {
+          return [
+            { front: "I'm hungry", back: "J'ai faim", challenge_type: "basic_need" },
+            { front: "The food is delicious", back: "La nourriture est délicieuse", challenge_type: "compliment" },
+            { front: "Could I have the menu?", back: "Pourrais-je avoir le menu ?", challenge_type: "restaurant_basic" },
+            { front: "I'll have the chicken", back: "Je prendrai le poulet", challenge_type: "ordering" },
+            { front: "Check, please", back: "L'addition, s'il vous plaît", challenge_type: "restaurant_basic" },
+            { front: "Is it fresh?", back: "Est-ce que c'est frais ?", challenge_type: "food_inquiry" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('travel') || topicLower.includes('transport')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "I need to change my flight", back: "Je dois modifier mon vol", challenge_type: "travel_issue" },
+            { front: "Is there a delay?", back: "Y a-t-il un retard ?", challenge_type: "travel_inquiry" },
+            { front: "Where is the departure gate?", back: "Où est la porte d'embarquement ?", challenge_type: "airport_navigation" },
+            { front: "I'd like to upgrade to business class", back: "J'aimerais passer en classe affaires", challenge_type: "travel_request" },
+            { front: "My luggage is missing", back: "Mes bagages ont disparu", challenge_type: "travel_problem" },
+            { front: "Could you recommend a good hotel?", back: "Pourriez-vous me recommander un bon hôtel ?", challenge_type: "accommodation" },
+            { front: "What's the best way to get to downtown?", back: "Quel est le meilleur moyen d'aller au centre-ville ?", challenge_type: "transportation" },
+            { front: "I have a connecting flight", back: "J'ai une correspondance", challenge_type: "travel_logistics" }
+          ];
+        } else {
+          return [
+            { front: "Where is the train station?", back: "Où est la gare ?", challenge_type: "location" },
+            { front: "How much is a ticket?", back: "Combien coûte un billet ?", challenge_type: "price_inquiry" },
+            { front: "I'm lost", back: "Je suis perdu(e)", challenge_type: "help_needed" },
+            { front: "Can you help me?", back: "Pouvez-vous m'aider ?", challenge_type: "help_request" },
+            { front: "What time does it leave?", back: "À quelle heure est-ce que ça part ?", challenge_type: "schedule" },
+            { front: "I need a taxi", back: "J'ai besoin d'un taxi", challenge_type: "transportation" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('family') || topicLower.includes('friend')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "We have a close-knit family", back: "Nous avons une famille très unie", challenge_type: "family_description" },
+            { front: "My grandmother is very wise", back: "Ma grand-mère est très sage", challenge_type: "family_quality" },
+            { front: "We gather for family reunions", back: "Nous nous réunissons pour les réunions de famille", challenge_type: "family_tradition" },
+            { front: "My cousin is getting married", back: "Mon cousin se marie", challenge_type: "family_event" },
+            { front: "She reminds me of my mother", back: "Elle me rappelle ma mère", challenge_type: "comparison" },
+            { front: "We share the same values", back: "Nous partageons les mêmes valeurs", challenge_type: "relationship_depth" },
+            { front: "Family comes first", back: "La famille passe avant tout", challenge_type: "family_values" },
+            { front: "We've grown apart over the years", back: "Nous nous sommes éloignés au fil des années", challenge_type: "relationship_change" }
+          ];
+        } else {
+          return [
+            { front: "This is my family", back: "Voici ma famille", challenge_type: "introduction" },
+            { front: "I love my parents", back: "J'aime mes parents", challenge_type: "affection" },
+            { front: "My brother is funny", back: "Mon frère est drôle", challenge_type: "description" },
+            { front: "We're good friends", back: "Nous sommes de bons amis", challenge_type: "friendship" },
+            { front: "She's like a sister to me", back: "Elle est comme une sœur pour moi", challenge_type: "close_relationship" },
+            { front: "My family is important", back: "Ma famille est importante", challenge_type: "values" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('work') || topicLower.includes('business')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "Let's schedule a meeting", back: "Programmons une réunion", challenge_type: "business_coordination" },
+            { front: "I need to meet the deadline", back: "Je dois respecter la date limite", challenge_type: "work_pressure" },
+            { front: "Could you review this proposal?", back: "Pourriez-vous examiner cette proposition ?", challenge_type: "professional_request" },
+            { front: "We need to increase productivity", back: "Nous devons augmenter la productivité", challenge_type: "business_goal" },
+            { front: "I'm working on a project", back: "Je travaille sur un projet", challenge_type: "work_activity" },
+            { front: "The presentation went well", back: "La présentation s'est bien passée", challenge_type: "work_feedback" },
+            { front: "We exceeded our targets", back: "Nous avons dépassé nos objectifs", challenge_type: "achievement" },
+            { front: "I'm responsible for this department", back: "Je suis responsable de ce département", challenge_type: "leadership" }
+          ];
+        } else {
+          return [
+            { front: "I work in an office", back: "Je travaille dans un bureau", challenge_type: "work_location" },
+            { front: "My job is interesting", back: "Mon travail est intéressant", challenge_type: "job_opinion" },
+            { front: "I start work at 9 AM", back: "Je commence le travail à 9 heures", challenge_type: "schedule" },
+            { front: "I have a meeting", back: "J'ai une réunion", challenge_type: "work_activity" },
+            { front: "My boss is nice", back: "Mon patron est gentil", challenge_type: "workplace_relationship" },
+            { front: "I need a break", back: "J'ai besoin d'une pause", challenge_type: "work_need" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('shopping')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "Do you offer a warranty?", back: "Offrez-vous une garantie ?", challenge_type: "purchase_inquiry" },
+            { front: "Is there a return policy?", back: "Y a-t-il une politique de retour ?", challenge_type: "purchase_policy" },
+            { front: "Could I get a discount?", back: "Pourrais-je avoir une réduction ?", challenge_type: "negotiation" },
+            { front: "I'm comparing prices", back: "Je compare les prix", challenge_type: "shopping_strategy" },
+            { front: "This is overpriced", back: "C'est trop cher", challenge_type: "price_opinion" },
+            { front: "Do you have it in stock?", back: "L'avez-vous en stock ?", challenge_type: "availability" },
+            { front: "I'd like to speak to the manager", back: "J'aimerais parler au directeur", challenge_type: "service_escalation" },
+            { front: "Could you gift wrap this?", back: "Pourriez-vous emballer ceci comme cadeau ?", challenge_type: "special_service" }
+          ];
+        } else {
+          return [
+            { front: "How much does this cost?", back: "Combien ça coûte ?", challenge_type: "price_inquiry" },
+            { front: "I'd like to buy this", back: "J'aimerais acheter ceci", challenge_type: "purchase_intent" },
+            { front: "Do you have this in blue?", back: "L'avez-vous en bleu ?", challenge_type: "color_option" },
+            { front: "Where can I pay?", back: "Où puis-je payer ?", challenge_type: "payment_location" },
+            { front: "It's too expensive", back: "C'est trop cher", challenge_type: "price_reaction" },
+            { front: "Thank you for your help", back: "Merci pour votre aide", challenge_type: "gratitude" }
+          ];
+        }
+      }
+      
+      else if (topicLower.includes('house') || topicLower.includes('home')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "I'm looking for an apartment to rent", back: "Je cherche un appartement à louer", challenge_type: "housing_search" },
+            { front: "What's included in the rent?", back: "Qu'est-ce qui est inclus dans le loyer ?", challenge_type: "rental_inquiry" },
+            { front: "The heating isn't working", back: "Le chauffage ne marche pas", challenge_type: "maintenance_issue" },
+            { front: "Could you fix the plumbing?", back: "Pourriez-vous réparer la plomberie ?", challenge_type: "repair_request" },
+            { front: "I need to redecorate", back: "Je dois redécorer", challenge_type: "home_improvement" },
+            { front: "The neighborhood is quiet", back: "Le quartier est calme", challenge_type: "area_description" },
+            { front: "We're having the house renovated", back: "Nous faisons rénover la maison", challenge_type: "major_renovation" },
+            { front: "The mortgage is affordable", back: "L'hypothèque est abordable", challenge_type: "financial_aspect" }
+          ];
+        } else {
+          return [
+            { front: "This is my house", back: "Voici ma maison", challenge_type: "home_presentation" },
+            { front: "My room is upstairs", back: "Ma chambre est à l'étage", challenge_type: "location_description" },
+            { front: "The kitchen is modern", back: "La cuisine est moderne", challenge_type: "room_description" },
+            { front: "I live with my family", back: "Je vis avec ma famille", challenge_type: "living_situation" },
+            { front: "The garden is beautiful", back: "Le jardin est beau", challenge_type: "outdoor_space" },
+            { front: "Welcome to my home", back: "Bienvenue chez moi", challenge_type: "hospitality" }
+          ];
+        }
+      }
+      
+      // Add more topic-specific challenges for other topics...
+      else if (topicLower.includes('health') || topicLower.includes('body')) {
+        if (difficultyLevel.toLowerCase() === 'advanced') {
+          return [
+            { front: "I have an appointment with a specialist", back: "J'ai un rendez-vous avec un spécialiste", challenge_type: "medical_appointment" },
+            { front: "I'm allergic to penicillin", back: "Je suis allergique à la pénicilline", challenge_type: "medical_allergy" },
+            { front: "I need a prescription refill", back: "J'ai besoin d'un renouvellement d'ordonnance", challenge_type: "medication" },
+            { front: "The symptoms have worsened", back: "Les symptômes se sont aggravés", challenge_type: "medical_condition" },
+            { front: "I'd like a second opinion", back: "J'aimerais un deuxième avis", challenge_type: "medical_consultation" },
+            { front: "How long will the recovery take?", back: "Combien de temps prendra la guérison ?", challenge_type: "recovery_inquiry" },
+            { front: "I need to schedule surgery", back: "Je dois programmer une opération", challenge_type: "surgical_procedure" },
+            { front: "My insurance covers this treatment", back: "Mon assurance couvre ce traitement", challenge_type: "insurance" }
+          ];
+        } else {
+          return [
+            { front: "I don't feel well", back: "Je ne me sens pas bien", challenge_type: "health_complaint" },
+            { front: "My head hurts", back: "J'ai mal à la tête", challenge_type: "pain_description" },
+            { front: "I need to see a doctor", back: "Je dois voir un médecin", challenge_type: "medical_need" },
+            { front: "Where is the hospital?", back: "Où est l'hôpital ?", challenge_type: "location_inquiry" },
+            { front: "I'm feeling better", back: "Je me sens mieux", challenge_type: "improvement" },
+            { front: "Take this medicine", back: "Prenez ce médicament", challenge_type: "medical_instruction" }
+          ];
+        }
+      }
+    }
+    
+    // Fallback for other languages or topics - return generic advanced challenges
+    return [
+      { front: "Break the ice", back: getIdiomTranslation("break the ice", lang), challenge_type: "idiom" },
+      { front: "It's raining cats and dogs", back: getIdiomTranslation("heavy rain", lang), challenge_type: "idiom" },
+      { front: "Hit the nail on the head", back: getIdiomTranslation("exactly right", lang), challenge_type: "idiom" },
+      { front: "Nevertheless", back: getComplexTranslation("nevertheless", lang), challenge_type: "complex" },
+      { front: "Furthermore", back: getComplexTranslation("furthermore", lang), challenge_type: "complex" },
+      { front: "Consequently", back: getComplexTranslation("consequently", lang), challenge_type: "complex" },
+      { front: "Collaboration", back: getProfessionalTranslation("collaboration", lang), challenge_type: "professional" },
+      { front: "Innovation", back: getProfessionalTranslation("innovation", lang), challenge_type: "professional" },
+      { front: "Efficiency", back: getProfessionalTranslation("efficiency", lang), challenge_type: "professional" }
+    ];
   };
 
   // Translation helpers for challenges
@@ -1010,8 +1209,8 @@ export default function Home() {
     
     const accuracy = studyProgress.total > 0 ? (studyProgress.correct / studyProgress.total) * 100 : 0;
     
-    // Check for challenge eligibility (Advanced level + high accuracy)
-    if (difficulty.toLowerCase() === 'advanced' && accuracy >= 90 && studyProgress.total >= 8) {
+    // Check for challenge eligibility (High accuracy in any difficulty level)
+    if (accuracy >= 85 && studyProgress.total >= 6) {
       setChallengeEligible(true);
       setTimeout(() => {
         setShowChallengeModal(true);
@@ -1102,7 +1301,7 @@ export default function Home() {
           <main className="max-w-4xl mx-auto relative pt-12">
             {isLoggedIn && !showWelcome && (
               <div className="absolute top-0 right-0 z-50 flex gap-3">
-                {difficulty.toLowerCase() === 'advanced' && (
+                {(language && topic && difficulty) && (
                   <button
                     onClick={async () => {
                       await generateChallengeCards();
@@ -1111,7 +1310,7 @@ export default function Home() {
                     className="px-4 py-2 text-purple-600 hover:text-purple-800 flex items-center gap-2 rounded-lg hover:bg-white/50 backdrop-blur-sm transition-all duration-300 border border-purple-100 shadow-sm hover:shadow-md"
                   >
                     <span className="text-lg">🏆</span>
-                    Challenge
+                    {difficulty} Challenge
                   </button>
                 )}
                 <button
@@ -1205,105 +1404,172 @@ export default function Home() {
             )}
 
             {!isLoggedIn ? (
-              <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8 max-w-md mx-auto border border-white/50">
-                <h2 className="text-3xl font-bold text-indigo-800 mb-6 text-center">
-                  {isSignUp ? 'Create Account' : 'Welcome Back!'}
-                </h2>
-                
-                {error && (
-                  <div className={`mb-4 p-4 rounded-xl text-sm ${
-                    error.includes('Rate limit') || error.includes('sample flashcards') || error.includes('wait a moment')
-                      ? 'bg-yellow-50 text-yellow-800 border border-yellow-200'
-                      : 'bg-red-50 text-red-700 border border-red-200'
-                  }`}>
-                    {error.includes('Rate limit') || error.includes('sample flashcards') ? '⏳ ' : '⚠️ '}
-                    {error}
-                  </div>
-                )}
-
-                <form onSubmit={isSignUp ? handleSignUp : handleLogin} className="space-y-6">
-                  {isSignUp && (
-                    <div>
-                      <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
-                        Full Name
-                      </label>
-                      <input
-                        type="text"
-                        id="name"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className="w-full p-3 border border-indigo-100 rounded-lg text-indigo-800 bg-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                        placeholder="Enter your full name"
-                        required
-                      />
-                    </div>
-                  )}
+              <div className="flex items-center justify-center min-h-[80vh]">
+                <div className="relative max-w-lg w-full">
+                  {/* Decorative background elements */}
+                  <div className="absolute -top-16 -left-16 w-32 h-32 bg-gradient-to-br from-indigo-400/30 to-purple-400/30 rounded-full blur-2xl animate-float"></div>
+                  <div className="absolute -bottom-12 -right-12 w-28 h-28 bg-gradient-to-br from-pink-400/30 to-indigo-400/30 rounded-full blur-2xl animate-float" style={{ animationDelay: '2s' }}></div>
                   
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
-                      Email
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className="w-full p-3 border border-indigo-100 rounded-lg text-indigo-800 bg-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                      placeholder="Enter your email"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-                      Password
-                    </label>
-                    <input
-                      type="password"
-                      id="password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      className="w-full p-3 border border-indigo-100 rounded-lg text-indigo-800 bg-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                      placeholder={isSignUp ? "Choose a password" : "Enter your password"}
-                      required
-                    />
-                  </div>
-
-                  {isSignUp && (
-                    <div>
-                      <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1">
-                        Confirm Password
-                      </label>
-                      <input
-                        type="password"
-                        id="confirmPassword"
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        className="w-full p-3 border border-indigo-100 rounded-lg text-indigo-800 bg-white/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all duration-300"
-                        placeholder="Confirm your password"
-                        required
-                      />
+                  {/* Main login card */}
+                  <div className="relative bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/50 overflow-hidden">
+                    {/* Header section with gradient */}
+                    <div className="bg-gradient-to-br from-indigo-600 via-purple-600 to-pink-600 p-8 text-center relative overflow-hidden">
+                    {/* Animated background pattern */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-white/10 to-transparent"></div>
+                    <div className="absolute top-0 left-0 w-full h-full">
+                      <div className="absolute top-4 left-4 w-8 h-8 border border-white/30 rounded-full animate-pulse"></div>
+                      <div className="absolute top-8 right-8 w-6 h-6 border border-white/20 rounded-full animate-pulse" style={{ animationDelay: '1s' }}></div>
+                      <div className="absolute bottom-6 left-1/3 w-4 h-4 border border-white/20 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
                     </div>
-                  )}
+                    
+                    <div className="relative z-10">
+                      <div className="inline-flex items-center justify-center w-16 h-16 bg-white/20 backdrop-blur-sm rounded-full mb-4 animate-bounce-slow">
+                        <span className="text-3xl">{isSignUp ? '🌟' : '👋'}</span>
+                      </div>
+                      <h2 className="text-3xl font-bold text-white mb-2 drop-shadow-sm">
+                        {isSignUp ? 'Join Studdy Buddy' : 'Welcome Back!'}
+                      </h2>
+                      <p className="text-white/90 text-sm font-medium">
+                        {isSignUp ? 'Start your language learning journey' : 'Continue your learning adventure'}
+                      </p>
+                    </div>
+                  </div>
 
-                  <button
-                    type="submit"
-                    className="w-full bg-gradient-to-r from-indigo-600 to-purple-600 text-white p-3 rounded-lg hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 font-medium shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
-                  >
-                    {isSignUp ? 'Sign Up' : 'Log In'}
-                  </button>
+                  {/* Form section */}
+                  <div className="p-8">
+                    {error && (
+                      <div className={`mb-6 p-4 rounded-2xl text-sm font-medium border-2 animate-shake ${
+                        error.includes('Rate limit') || error.includes('sample flashcards') || error.includes('wait a moment')
+                          ? 'bg-gradient-to-br from-amber-50 to-yellow-50 text-amber-800 border-amber-200'
+                          : 'bg-gradient-to-br from-red-50 to-rose-50 text-red-700 border-red-200'
+                      }`}>
+                        <div className="flex items-center gap-3">
+                          <span className="text-lg">
+                            {error.includes('Rate limit') || error.includes('sample flashcards') ? '⏳' : '⚠️'}
+                          </span>
+                          <span>{error}</span>
+                        </div>
+                      </div>
+                    )}
 
-                  <p className="text-center text-sm text-gray-600 mt-4">
-                    {isSignUp ? 'Already have an account?' : "Don't have an account?"}{' '}
-                    <button 
-                      type="button"
-                      onClick={toggleSignUp} 
-                      className="text-indigo-600 hover:text-purple-600 font-medium transition-colors duration-300"
-                    >
-                      {isSignUp ? 'Log In' : 'Sign Up'}
-                    </button>
-                  </p>
-                </form>
+                    <form onSubmit={isSignUp ? handleSignUp : handleLogin} className="space-y-6">
+                      {isSignUp && (
+                        <div className="group">
+                          <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                            <span className="text-indigo-500">👤</span>
+                            Full Name
+                          </label>
+                          <div className="relative">
+                            <input
+                              type="text"
+                              id="name"
+                              value={name}
+                              onChange={(e) => setName(e.target.value)}
+                              className="w-full p-4 border-2 border-gray-200 rounded-2xl text-gray-800 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 transition-all duration-300 placeholder-gray-400 group-hover:border-indigo-200"
+                              placeholder="Enter your full name"
+                              required
+                            />
+                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                          </div>
+                        </div>
+                      )}
+                      
+                      <div className="group">
+                        <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                          <span className="text-purple-500">📧</span>
+                          Email Address
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="email"
+                            id="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            className="w-full p-4 border-2 border-gray-200 rounded-2xl text-gray-800 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 transition-all duration-300 placeholder-gray-400 group-hover:border-indigo-200"
+                            placeholder="Enter your email address"
+                            required
+                          />
+                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                        </div>
+                      </div>
+
+                      <div className="group">
+                        <label htmlFor="password" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                          <span className="text-pink-500">🔐</span>
+                          Password
+                        </label>
+                        <div className="relative">
+                          <input
+                            type="password"
+                            id="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="w-full p-4 border-2 border-gray-200 rounded-2xl text-gray-800 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 transition-all duration-300 placeholder-gray-400 group-hover:border-indigo-200"
+                            placeholder={isSignUp ? "Create a secure password" : "Enter your password"}
+                            required
+                          />
+                          <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                        </div>
+                      </div>
+
+                      {isSignUp && (
+                        <div className="group">
+                          <label htmlFor="confirmPassword" className="block text-sm font-semibold text-gray-700 mb-2 flex items-center gap-2">
+                            <span className="text-green-500">🔒</span>
+                            Confirm Password
+                          </label>
+                          <div className="relative">
+                            <input
+                              type="password"
+                              id="confirmPassword"
+                              value={confirmPassword}
+                              onChange={(e) => setConfirmPassword(e.target.value)}
+                              className="w-full p-4 border-2 border-gray-200 rounded-2xl text-gray-800 bg-gray-50/50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-300 transition-all duration-300 placeholder-gray-400 group-hover:border-indigo-200"
+                              placeholder="Confirm your password"
+                              required
+                            />
+                            <div className="absolute inset-0 rounded-2xl bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 pointer-events-none"></div>
+                          </div>
+                        </div>
+                      )}
+
+                      <button
+                        type="submit"
+                        className="group relative w-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white p-4 rounded-2xl font-semibold text-lg shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-1 hover:scale-[1.02] overflow-hidden"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-indigo-700 via-purple-700 to-pink-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <div className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                        <span className="relative flex items-center justify-center gap-3">
+                          <span className="text-xl">
+                            {isSignUp ? '🚀' : '✨'}
+                          </span>
+                          {isSignUp ? 'Create My Account' : 'Sign Me In'}
+                        </span>
+                      </button>
+
+                      {/* Toggle between login/signup */}
+                      <div className="text-center pt-4 border-t border-gray-100">
+                        <p className="text-gray-600 mb-3">
+                          {isSignUp ? 'Already have an account?' : "Don't have an account yet?"}
+                        </p>
+                        <button 
+                          type="button"
+                          onClick={toggleSignUp} 
+                          className="group inline-flex items-center gap-2 px-6 py-3 text-indigo-600 hover:text-white bg-indigo-50 hover:bg-indigo-600 font-semibold rounded-2xl transition-all duration-300 transform hover:scale-105 border-2 border-indigo-200 hover:border-indigo-600"
+                        >
+                          <span className="text-lg group-hover:rotate-12 transition-transform duration-300">
+                            {isSignUp ? '👋' : '🌟'}
+                          </span>
+                          {isSignUp ? 'Sign In Instead' : 'Create Account'}
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+
+                    {/* Subtle shine effect */}
+                    <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/40 via-transparent to-transparent opacity-0 animate-shine-delayed pointer-events-none"></div>
+                  </div>
+                </div>
               </div>
             ) : (
               !showWelcome && (
@@ -2275,8 +2541,14 @@ export default function Home() {
                         <span className="text-2xl">🏆</span>
                       </div>
                       <div>
-                        <h2 className="text-2xl font-bold text-white">Advanced Challenge</h2>
-                        <p className="text-white/80">Test your mastery with complex phrases and idioms</p>
+                        <h2 className="text-2xl font-bold text-white">{language} Challenge</h2>
+                        <p className="text-white/80">
+                          {difficulty} level • {topic}
+                          {language.toLowerCase() === 'french' && topic ? 
+                            ` • Specialized ${topic.toLowerCase()} expressions` : 
+                            ' • Advanced phrases and expressions'
+                          }
+                        </p>
                       </div>
                     </div>
                     <button

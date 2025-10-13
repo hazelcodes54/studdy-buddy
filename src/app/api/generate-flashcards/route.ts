@@ -11,14 +11,38 @@ async function generateWithHuggingFace(language: string, level: string, topic: s
   try {
     // Enhanced prompt with difficulty-specific instructions
     let difficultyInstruction = '';
+    let topicContext = '';
     const levelLower = level.toLowerCase();
+    const topicLower = topic.toLowerCase();
+    const languageLower = language.toLowerCase();
+    
+    // Add French-specific contextual instructions
+    if (languageLower === 'french') {
+      if (topicLower.includes('greet') || topicLower.includes('basic')) {
+        topicContext = levelLower === 'advanced' ? 
+          'Focus on formal French greetings, polite expressions, and sophisticated ways to introduce oneself. Include "vous" forms and proper etiquette.' :
+          'Focus on common French greetings like "Bonjour", "Bonsoir", "Comment ça va?", and basic polite expressions.';
+      } else if (topicLower.includes('food') || topicLower.includes('cooking') || topicLower.includes('restaurant')) {
+        topicContext = levelLower === 'advanced' ? 
+          'Focus on sophisticated French dining vocabulary, wine terminology, cooking methods, and formal restaurant expressions. Include gastronomic terms.' :
+          'Focus on basic French food vocabulary, common dishes, and simple restaurant phrases for ordering food.';
+      } else if (topicLower.includes('travel') || topicLower.includes('transport')) {
+        topicContext = levelLower === 'advanced' ? 
+          'Focus on complex French travel situations, formal transportation vocabulary, hotel reservations, and travel problem-solving phrases.' :
+          'Focus on basic French travel vocabulary, asking for directions, transportation modes, and simple travel needs.';
+      } else if (topicLower.includes('family') || topicLower.includes('friend')) {
+        topicContext = levelLower === 'advanced' ? 
+          'Focus on sophisticated French family relationship terms, emotional expressions about family bonds, and complex social relationships.' :
+          'Focus on basic French family members, simple descriptions of relationships, and expressing love for family.';
+      }
+    }
     
     if (levelLower === 'beginner') {
-      difficultyInstruction = `Use simple, everyday words. Focus on basic vocabulary that beginners would learn first. Use common, high-frequency words.`;
+      difficultyInstruction = `Use simple, everyday words. Focus on basic vocabulary that beginners would learn first. Use common, high-frequency words. ${topicContext}`;
     } else if (levelLower === 'intermediate') {
-      difficultyInstruction = `Use moderately complex vocabulary. Include some compound words, common phrases, and words that require some language experience.`;
+      difficultyInstruction = `Use moderately complex vocabulary. Include some compound words, common phrases, and words that require some language experience. ${topicContext}`;
     } else {
-      difficultyInstruction = `Use advanced vocabulary, complex expressions, specialized terms, and sophisticated language. Include idiomatic expressions where appropriate.`;
+      difficultyInstruction = `Use advanced vocabulary, complex expressions, specialized terms, and sophisticated language. Include idiomatic expressions where appropriate. ${topicContext}`;
     }
 
     const prompt = `Create exactly 10 ${level.toLowerCase()} level ${language} flashcards about "${topic}".
@@ -145,30 +169,96 @@ export async function POST(req: Request) {
       
       let baseWords = [];
       
-      // Smart topic detection
+      // Smart topic detection with difficulty-aware vocabulary
       if (topicLower.includes('food') || topicLower.includes('cooking') || topicLower.includes('restaurant')) {
-        baseWords = ['water', 'bread', 'apple', 'cheese', 'coffee', 'fish', 'meat', 'rice', 'milk', 'egg'];
+        if (levelLower === 'advanced') {
+          baseWords = ['cuisine', 'gourmet', 'appetizer', 'main course', 'dessert', 'wine pairing', 'chef', 'recipe', 'ingredient', 'delicious'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['breakfast', 'lunch', 'dinner', 'menu', 'waiter', 'kitchen', 'cook', 'taste', 'fresh', 'restaurant'];
+        } else {
+          baseWords = ['water', 'bread', 'apple', 'cheese', 'coffee', 'fish', 'meat', 'rice', 'milk', 'egg'];
+        }
       } else if (topicLower.includes('travel') || topicLower.includes('transport')) {
-        baseWords = ['train', 'bus', 'car', 'airport', 'hotel', 'ticket', 'map', 'station', 'passport', 'luggage'];
+        if (levelLower === 'advanced') {
+          baseWords = ['itinerary', 'departure', 'arrival', 'boarding pass', 'connecting flight', 'destination', 'accommodation', 'reservation', 'customs', 'immigration'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['journey', 'vacation', 'sightseeing', 'tourist', 'guide', 'directions', 'check-in', 'departure gate', 'platform', 'schedule'];
+        } else {
+          baseWords = ['train', 'bus', 'car', 'airport', 'hotel', 'ticket', 'map', 'station', 'passport', 'luggage'];
+        }
       } else if (topicLower.includes('family') || topicLower.includes('friend')) {
-        baseWords = ['mother', 'father', 'sister', 'brother', 'friend', 'family', 'child', 'parent', 'love', 'home'];
+        if (levelLower === 'advanced') {
+          baseWords = ['relatives', 'ancestry', 'generation', 'kinship', 'bond', 'relationship', 'support', 'heritage', 'tradition', 'unity'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['cousin', 'uncle', 'aunt', 'grandparents', 'in-laws', 'relationship', 'close friend', 'childhood', 'memories', 'gathering'];
+        } else {
+          baseWords = ['mother', 'father', 'sister', 'brother', 'friend', 'family', 'child', 'parent', 'love', 'home'];
+        }
       } else if (topicLower.includes('greet') || topicLower.includes('basic')) {
-        baseWords = ['hello', 'goodbye', 'please', 'thank you', 'yes', 'no', 'excuse me', 'sorry', 'help', 'good morning'];
+        if (levelLower === 'advanced') {
+          baseWords = ['pleased to meet you', 'how do you do', 'allow me to introduce', 'delighted to make your acquaintance', 'give my regards', 'until we meet again', 'it has been a pleasure', 'farewell'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['nice to meet you', 'how are you doing', 'see you later', 'have a good day', 'take care', 'good luck', 'welcome', 'introduction'];
+        } else {
+          baseWords = ['hello', 'goodbye', 'please', 'thank you', 'yes', 'no', 'excuse me', 'sorry', 'help', 'good morning'];
+        }
       } else if (topicLower.includes('work') || topicLower.includes('business')) {
-        baseWords = ['work', 'office', 'meeting', 'computer', 'email', 'boss', 'employee', 'project', 'time', 'money'];
+        if (levelLower === 'advanced') {
+          baseWords = ['collaboration', 'productivity', 'efficiency', 'deadline', 'presentation', 'negotiation', 'management', 'strategy', 'innovation', 'professional'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['colleague', 'meeting', 'project', 'schedule', 'interview', 'career', 'promotion', 'salary', 'overtime', 'department'];
+        } else {
+          baseWords = ['work', 'office', 'job', 'computer', 'email', 'boss', 'employee', 'time', 'money', 'business'];
+        }
       } else if (topicLower.includes('house') || topicLower.includes('home')) {
-        baseWords = ['house', 'room', 'kitchen', 'bedroom', 'door', 'window', 'table', 'chair', 'bed', 'bathroom'];
+        if (levelLower === 'advanced') {
+          baseWords = ['mortgage', 'renovation', 'interior design', 'real estate', 'property', 'neighborhood', 'utilities', 'maintenance', 'lease', 'landlord'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['apartment', 'rent', 'furniture', 'decoration', 'heating', 'electricity', 'garden', 'garage', 'basement', 'attic'];
+        } else {
+          baseWords = ['house', 'room', 'kitchen', 'bedroom', 'door', 'window', 'table', 'chair', 'bed', 'bathroom'];
+        }
       } else if (topicLower.includes('weather') || topicLower.includes('season')) {
-        baseWords = ['sun', 'rain', 'snow', 'hot', 'cold', 'weather', 'winter', 'summer', 'spring', 'autumn'];
+        if (levelLower === 'advanced') {
+          baseWords = ['meteorology', 'precipitation', 'humidity', 'atmosphere', 'climate', 'forecast', 'temperature', 'barometric pressure', 'seasonal', 'weather pattern'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['cloudy', 'sunny', 'rainy', 'windy', 'storm', 'snow', 'temperature', 'season', 'climate', 'umbrella'];
+        } else {
+          baseWords = ['sun', 'rain', 'snow', 'hot', 'cold', 'weather', 'winter', 'summer', 'spring', 'autumn'];
+        }
       } else if (topicLower.includes('shopping')) {
-        baseWords = ['store', 'buy', 'sell', 'price', 'money', 'clothes', 'size', 'color', 'cheap', 'expensive'];
+        if (levelLower === 'advanced') {
+          baseWords = ['transaction', 'merchandise', 'retail', 'wholesale', 'discount', 'bargain', 'warranty', 'refund', 'exchange', 'customer service'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['shopping mall', 'cashier', 'receipt', 'credit card', 'payment', 'sale', 'brand', 'quality', 'fitting room', 'department'];
+        } else {
+          baseWords = ['store', 'buy', 'sell', 'price', 'money', 'clothes', 'size', 'color', 'cheap', 'expensive'];
+        }
       } else if (topicLower.includes('health') || topicLower.includes('body')) {
-        baseWords = ['doctor', 'hospital', 'medicine', 'pain', 'sick', 'healthy', 'head', 'hand', 'foot', 'heart'];
+        if (levelLower === 'advanced') {
+          baseWords = ['diagnosis', 'treatment', 'symptoms', 'recovery', 'prescription', 'therapy', 'specialist', 'medical history', 'insurance', 'surgery'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['appointment', 'patient', 'nurse', 'clinic', 'pharmacy', 'medication', 'examination', 'fever', 'injury', 'health insurance'];
+        } else {
+          baseWords = ['doctor', 'hospital', 'medicine', 'pain', 'sick', 'healthy', 'head', 'hand', 'foot', 'heart'];
+        }
       } else if (topicLower.includes('sport') || topicLower.includes('hobby')) {
-        baseWords = ['play', 'game', 'team', 'ball', 'run', 'swim', 'music', 'read', 'watch', 'exercise'];
+        if (levelLower === 'advanced') {
+          baseWords = ['championship', 'tournament', 'professional', 'training', 'competition', 'athlete', 'performance', 'technique', 'strategy', 'coaching'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['team', 'match', 'score', 'player', 'coach', 'practice', 'exercise', 'fitness', 'hobby', 'activity'];
+        } else {
+          baseWords = ['play', 'game', 'sport', 'ball', 'run', 'swim', 'music', 'read', 'watch', 'fun'];
+        }
       } else {
         // Generic fallback for any topic
-        baseWords = ['hello', 'thank you', 'please', 'goodbye', 'yes', 'no', 'good', 'bad', 'big', 'small'];
+        if (levelLower === 'advanced') {
+          baseWords = ['sophisticated', 'comprehensive', 'elaborate', 'intricate', 'complex', 'advanced', 'professional', 'exceptional', 'remarkable', 'outstanding'];
+        } else if (levelLower === 'intermediate') {
+          baseWords = ['interesting', 'important', 'different', 'beautiful', 'wonderful', 'difficult', 'easy', 'comfortable', 'practical', 'useful'];
+        } else {
+          baseWords = ['hello', 'thank you', 'please', 'goodbye', 'yes', 'no', 'good', 'bad', 'big', 'small'];
+        }
       }
       
       // Adjust complexity based on difficulty level
@@ -393,6 +483,7 @@ export async function POST(req: Request) {
           hot: 'caliente', cold: 'frío', hospital: 'hospital', doctor: 'médico', medicine: 'medicina'
         },
         french: {
+          // Basic/Beginner
           water: 'eau', bread: 'pain', apple: 'pomme', cheese: 'fromage', coffee: 'café',
           hello: 'bonjour', goodbye: 'au revoir', please: 's\'il vous plaît', 'thank you': 'merci',
           yes: 'oui', no: 'non', food: 'nourriture', house: 'maison', family: 'famille',
@@ -400,7 +491,43 @@ export async function POST(req: Request) {
           train: 'train', bus: 'bus', car: 'voiture', mother: 'mère', father: 'père',
           sister: 'sœur', brother: 'frère', friend: 'ami', work: 'travail', time: 'temps',
           money: 'argent', good: 'bon', bad: 'mauvais', big: 'grand', small: 'petit',
-          hot: 'chaud', cold: 'froid', hospital: 'hôpital', doctor: 'médecin', medicine: 'médicament'
+          hot: 'chaud', cold: 'froid', hospital: 'hôpital', doctor: 'médecin', medicine: 'médicament',
+          
+          // Intermediate
+          breakfast: 'petit-déjeuner', lunch: 'déjeuner', dinner: 'dîner', menu: 'menu', waiter: 'serveur',
+          kitchen: 'cuisine', cook: 'cuisiner', taste: 'goût', fresh: 'frais', restaurant: 'restaurant',
+          journey: 'voyage', vacation: 'vacances', sightseeing: 'visite touristique', tourist: 'touriste',
+          guide: 'guide', directions: 'directions', 'check-in': 'enregistrement', schedule: 'horaire',
+          cousin: 'cousin', uncle: 'oncle', aunt: 'tante', grandparents: 'grands-parents',
+          'close friend': 'ami proche', childhood: 'enfance', memories: 'souvenirs', gathering: 'réunion',
+          'nice to meet you': 'ravi de vous rencontrer', 'see you later': 'à plus tard',
+          'have a good day': 'bonne journée', 'take care': 'prenez soin de vous', welcome: 'bienvenue',
+          colleague: 'collègue', meeting: 'réunion', project: 'projet', interview: 'entretien',
+          career: 'carrière', salary: 'salaire', department: 'département',
+          apartment: 'appartement', rent: 'loyer', furniture: 'meubles', garden: 'jardin',
+          cloudy: 'nuageux', sunny: 'ensoleillé', rainy: 'pluvieux', windy: 'venteux',
+          umbrella: 'parapluie', season: 'saison', climate: 'climat',
+          
+          // Advanced
+          cuisine: 'cuisine gastronomique', gourmet: 'gastronomique', appetizer: 'entrée',
+          'main course': 'plat principal', dessert: 'dessert', 'wine pairing': 'accord mets-vins',
+          chef: 'chef cuisinier', recipe: 'recette', ingredient: 'ingrédient', delicious: 'délicieux',
+          itinerary: 'itinéraire', departure: 'départ', arrival: 'arrivée', 'boarding pass': 'carte d\'embarquement',
+          destination: 'destination', accommodation: 'hébergement', reservation: 'réservation',
+          customs: 'douane', immigration: 'immigration',
+          relatives: 'parents', ancestry: 'ascendance', generation: 'génération', kinship: 'parenté',
+          bond: 'lien', relationship: 'relation', support: 'soutien', heritage: 'héritage',
+          tradition: 'tradition', unity: 'unité',
+          'pleased to meet you': 'enchanté de vous rencontrer', 'how do you do': 'comment allez-vous',
+          'give my regards': 'transmettez mes salutations', farewell: 'adieu',
+          collaboration: 'collaboration', productivity: 'productivité', efficiency: 'efficacité',
+          deadline: 'échéance', presentation: 'présentation', negotiation: 'négociation',
+          management: 'gestion', strategy: 'stratégie', innovation: 'innovation', professional: 'professionnel',
+          mortgage: 'hypothèque', renovation: 'rénovation', 'real estate': 'immobilier',
+          property: 'propriété', neighborhood: 'quartier', utilities: 'services publics',
+          maintenance: 'entretien', lease: 'bail', landlord: 'propriétaire',
+          meteorology: 'météorologie', precipitation: 'précipitations', humidity: 'humidité',
+          atmosphere: 'atmosphère', forecast: 'prévision', 'weather pattern': 'régime météorologique'
         },
         german: {
           water: 'wasser', bread: 'brot', apple: 'apfel', cheese: 'käse', coffee: 'kaffee',
