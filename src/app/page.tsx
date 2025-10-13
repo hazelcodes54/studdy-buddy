@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import './animations.css';
 
 const motivationalQuotes = [
@@ -55,7 +55,7 @@ export default function Home() {
   
   // Challenge system for advanced users
   const [showChallengeModal, setShowChallengeModal] = useState(false);
-  const [challengeEligible, setChallengeEligible] = useState(false);
+  // const [challengeEligible, setChallengeEligible] = useState(false); // Currently unused
   const [challengeCards, setChallengeCards] = useState<Array<{ front: string; back: string; challenge_type: string }>>([]);
   const [challengeScore, setChallengeScore] = useState({ correct: 0, total: 0 });
   const [challengeAnswers, setChallengeAnswers] = useState<string[]>([]);
@@ -157,13 +157,13 @@ export default function Home() {
     window.speechSynthesis.speak(utterance);
   };
 
-  // Stop speech function
-  const stopSpeech = (): void => {
-    if (window.speechSynthesis.speaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(null);
-    }
-  };
+  // Stop speech function (currently unused)
+  // const stopSpeech = (): void => {
+  //   if (window.speechSynthesis.speaking) {
+  //     window.speechSynthesis.cancel();
+  //     setIsSpeaking(null);
+  //   }
+  // };
 
   // Generate challenge cards for advanced users
   const generateChallengeCards = async (): Promise<void> => {
@@ -600,7 +600,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: typeof userStats) => {
+      condition: () => {
         const now = new Date();
         return now.getHours() < 8;
       }
@@ -613,7 +613,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'bronze' as const,
       maxProgress: 1,
-      condition: (stats: typeof userStats) => {
+      condition: () => {
         const now = new Date();
         return now.getHours() >= 22;
       }
@@ -626,7 +626,7 @@ export default function Home() {
       category: 'Special',
       rarity: 'silver' as const,
       maxProgress: 2,
-      condition: (stats: typeof userStats) => {
+      condition: () => {
         // This would need more complex tracking
         return false; // Placeholder for now
       }
@@ -639,12 +639,12 @@ export default function Home() {
       category: 'Challenge',
       rarity: 'gold' as const,
       maxProgress: 1,
-      condition: (stats: typeof userStats) => false // Manually triggered
+      condition: () => false // Manually triggered
     }
   ];
 
   // Handle card flip with animation (single card mode)
-  const handleCardFlip = () => {
+  const handleCardFlip = useCallback(() => {
     if (isFlipping) return; // Prevent multiple flips
     
     setIsFlipping(true);
@@ -664,7 +664,7 @@ export default function Home() {
     setTimeout(() => {
       setIsFlipping(false);
     }, 300);
-  };
+  }, [isFlipping, flippedCards, currentCardIndex]);
 
   // Handle grid card flip with animation
   const handleGridCardFlip = (index: number) => {
@@ -749,7 +749,7 @@ export default function Home() {
 
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [showFlashcards, studyMode, currentCardIndex, flippedCards, shuffledCards.length]);
+  }, [showFlashcards, studyMode, currentCardIndex, flippedCards, shuffledCards, handleCardFlip]);
 
   const handleSubmit = async (difficultyOverride?: string) => {
     // Use the override if provided, otherwise use the state
@@ -802,7 +802,7 @@ export default function Home() {
       setFlashcards(data.flashcards);
       setShowFlashcards(true);
       // Create shuffled version for single card mode
-      const shuffled = data.flashcards.map((card: any, index: number) => ({
+      const shuffled = data.flashcards.map((card: { front: string; back: string }, index: number) => ({
         ...card,
         originalIndex: index
       })).sort(() => Math.random() - 0.5);
@@ -961,63 +961,66 @@ export default function Home() {
     }
 
     // Load saved achievements and stats
-    loadAchievementsAndStats();
-  }, []);
-
-  // Achievement functions
-  const loadAchievementsAndStats = () => {
-    try {
-      const savedStats = localStorage.getItem('userStats');
-      const savedAchievements = localStorage.getItem('achievements');
-      
-      if (savedStats) {
-        const stats = JSON.parse(savedStats);
-        // Convert Set objects back from arrays
-        stats.languagesStudied = new Set(stats.languagesStudied || []);
-        stats.topicsStudied = new Set(stats.topicsStudied || []);
-        stats.difficultiesCompleted = new Set(stats.difficultiesCompleted || []);
-        stats.lastStudyDate = stats.lastStudyDate ? new Date(stats.lastStudyDate) : null;
-        setUserStats(stats);
-      }
-      
-      if (savedAchievements) {
-        const savedAchievementData = JSON.parse(savedAchievements);
-        // Restore achievements with proper condition functions
-        const restoredAchievements = achievementDefinitions.map(def => {
-          const saved = savedAchievementData.find((a: any) => a.id === def.id);
-          if (saved) {
+    const loadAchievementsAndStats = () => {
+      try {
+        const savedStats = localStorage.getItem('userStats');
+        const savedAchievements = localStorage.getItem('achievements');
+        
+        if (savedStats) {
+          const stats = JSON.parse(savedStats);
+          // Convert Set objects back from arrays
+          stats.languagesStudied = new Set(stats.languagesStudied || []);
+          stats.topicsStudied = new Set(stats.topicsStudied || []);
+          stats.difficultiesCompleted = new Set(stats.difficultiesCompleted || []);
+          stats.lastStudyDate = stats.lastStudyDate ? new Date(stats.lastStudyDate) : null;
+          setUserStats(stats);
+        }
+        
+        if (savedAchievements) {
+          const savedAchievementData = JSON.parse(savedAchievements);
+          // Restore achievements with proper condition functions
+          const restoredAchievements = achievementDefinitions.map(def => {
+            const saved = savedAchievementData.find((a: { id: string; unlocked: boolean; progress: number; unlockedAt?: string }) => a.id === def.id);
+            if (saved) {
+              return {
+                ...def, // This includes the condition function
+                unlocked: saved.unlocked,
+                progress: saved.progress,
+                unlockedAt: saved.unlockedAt ? new Date(saved.unlockedAt) : undefined
+              };
+            }
             return {
-              ...def, // This includes the condition function
-              unlocked: saved.unlocked,
-              progress: saved.progress,
-              unlockedAt: saved.unlockedAt ? new Date(saved.unlockedAt) : undefined
+              ...def,
+              unlocked: false,
+              progress: 0
             };
-          }
-          return {
+          });
+          setAchievements(restoredAchievements);
+        } else {
+          const initialAchievements = achievementDefinitions.map(def => ({
             ...def,
             unlocked: false,
             progress: 0
-          };
-        });
-        setAchievements(restoredAchievements);
-      } else {
-        initializeAchievements();
+          }));
+          setAchievements(initialAchievements);
+        }
+      } catch (error) {
+        console.error('Error loading achievements:', error);
+        const initialAchievements = achievementDefinitions.map(def => ({
+          ...def,
+          unlocked: false,
+          progress: 0
+        }));
+        setAchievements(initialAchievements);
       }
-    } catch (error) {
-      console.error('Error loading achievements:', error);
-      initializeAchievements();
-    }
-  };
+    };
 
-  const initializeAchievements = () => {
-    const initialAchievements = achievementDefinitions.map(def => ({
-      ...def,
-      unlocked: false,
-      progress: 0
-    }));
-    setAchievements(initialAchievements);
-    saveAchievements(initialAchievements);
-  };
+    loadAchievementsAndStats();
+  }, [achievementDefinitions]);
+
+  // Achievement functions
+
+
 
   const saveAchievementsAndStats = (newStats: typeof userStats, newAchievements?: typeof achievements) => {
     try {
@@ -1033,9 +1036,9 @@ export default function Home() {
       // Save achievements if provided
       if (newAchievements) {
         // Save only serializable data (exclude condition functions)
-        const serializableAchievements = newAchievements.map((achievement: any) => ({
+        const serializableAchievements = newAchievements.map((achievement: typeof achievements[0]) => ({
           id: achievement.id,
-          title: achievement.title,
+          name: achievement.name,
           description: achievement.description,
           rarity: achievement.rarity,
           icon: achievement.icon,
@@ -1054,9 +1057,9 @@ export default function Home() {
   const saveAchievements = (newAchievements: typeof achievements) => {
     try {
       // Save only serializable data (exclude condition functions)
-      const serializableAchievements = newAchievements.map((achievement: any) => ({
+      const serializableAchievements = newAchievements.map((achievement: typeof achievements[0]) => ({
         id: achievement.id,
-        title: achievement.title,
+        name: achievement.name,
         description: achievement.description,
         rarity: achievement.rarity,
         icon: achievement.icon,
@@ -1208,7 +1211,7 @@ export default function Home() {
     
     // Check for challenge eligibility (High accuracy in any difficulty level)
     if (accuracy >= 85 && studyProgress.total >= 6) {
-      setChallengeEligible(true);
+      // setChallengeEligible(true); // Currently unused
       setTimeout(() => {
         setShowChallengeModal(true);
       }, 1500); // Show challenge after a brief delay
@@ -1364,13 +1367,13 @@ export default function Home() {
                   <div className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-2xl p-8 border border-indigo-100 shadow-inner animate-slide-up">
                     {/* Quote icon */}
                     <div className="absolute -top-4 left-6 w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg">
-                      <span className="text-white text-lg">"</span>
+                      <span className="text-white text-lg">&ldquo;</span>
                     </div>
                     
                     {/* Quote text */}
                     <div className="pt-4">
                       <blockquote className="text-2xl text-gray-800 font-medium leading-relaxed text-center italic mb-6">
-                        "{selectedQuote.quote}"
+                        &ldquo;{selectedQuote.quote}&rdquo;
                       </blockquote>
                       
                       {/* Author */}
@@ -2130,7 +2133,7 @@ export default function Home() {
                             <span className="text-3xl">📚</span>
                           </div>
                           <h2 className="text-4xl font-bold bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 bg-clip-text text-transparent mb-4">Select Your Topic</h2>
-                          <p className="text-gray-600 text-lg mb-8">Choose what you'd like to learn today</p>
+                          <p className="text-gray-600 text-lg mb-8">Choose what you&apos;d like to learn today</p>
                         </div>
                         
                         {/* Topic suggestions with icons */}
@@ -2789,7 +2792,7 @@ export default function Home() {
                         <div className="bg-gradient-to-r from-green-400/20 to-emerald-500/20 backdrop-blur-sm rounded-2xl p-6 border border-green-400/30 text-center">
                           <div className="text-4xl mb-2">🎉</div>
                           <h3 className="text-xl font-bold text-green-200 mb-2">Perfect Score!</h3>
-                          <p className="text-green-100/80">You've mastered this challenge! Ready for another?</p>
+                          <p className="text-green-100/80">You&apos;ve mastered this challenge! Ready for another?</p>
                         </div>
                       )}
                     </div>
